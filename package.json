@@ -1,0 +1,50 @@
+{
+  "name": "todoist-clone",
+  "version": "1.0.0",
+  "description": "Aplicación de escritorio para organizar trabajo y vida personal",
+  "main": "src/main.js",
+  "scripts": {
+    "start": "electron .",
+    "package:mac": "electron-builder build --mac",
+    "package:win": "electron-builder build --windows",
+    "package:linux": "electron-builder build --linux"
+  },
+  "keywords": [
+    "electron",
+    "productivity",
+    "tasks",
+    "organizer"
+  ],
+  "author": "",
+  "license": "ISC",
+  "devDependencies": {
+    "electron": "^38.2.0",
+    "electron-builder": "^26.0.12",
+    "eslint": "^9.36.0",
+    "eslint-config-prettier": "^10.1.8",
+    "eslint-plugin-jsdoc": "^60.5.0",
+    "eslint-plugin-prettier": "^5.5.4",
+    "prettier": "^3.6.2"
+  },
+  "build": {
+    "appId": "com.cmurestudillos.todoist-clone",
+    "productName": "Todoist Clone",
+    "directories": {
+      "output": "release/"
+    },
+    "mac": {
+      "category": "public.app-category.developer-tools",
+      "icon": "src/assets/icon.icns"
+    },
+    "win": {
+      "icon": "src/assets/icon.ico"
+    },
+    "linux": {
+      "icon": "src/assets/icon.png",
+      "category": "Development"
+    }
+  },
+  "dependencies": {
+    "node-notifier": "^10.0.1"
+  }
+}

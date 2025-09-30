@@ -1,0 +1,414 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Mi Organizador de Tareas</title>
+    <link rel="stylesheet" href="assets/styles/styles.css" />
+    <link rel="stylesheet" href="assets/styles/calendar.css" />
+  </head>
+  <body>
+    <!-- Barra superior con búsqueda -->
+    <header class="top-bar">
+      <div class="search-container">
+        <input type="text" id="global-search" class="global-search-input" placeholder="🔍 Buscar tareas... (Ctrl+K)" />
+        <div class="search-results" id="search-results" style="display: none"></div>
+      </div>
+      <div class="top-bar-actions">
+        <button class="btn-icon-top" id="sync-btn" title="Sincronizar (Ctrl+S)">🔄</button>
+        <button class="btn-icon-top" id="stats-btn" title="Estadísticas (Ctrl+E)">📊</button>
+        <button class="btn-icon-top" id="theme-toggle" title="Cambiar tema (Ctrl+T)">🌙</button>
+        <button class="btn-icon-top" id="settings-btn" title="Configuración">⚙️</button>
+      </div>
+    </header>
+
+    <div class="app-container">
+      <!-- Barra lateral -->
+      <aside class="sidebar">
+        <div class="sidebar-header">
+          <h1>📋 Organizador</h1>
+        </div>
+
+        <!-- Sección de vistas rápidas -->
+        <nav class="quick-views">
+          <button class="nav-item active" data-view="today">
+            <span class="icon">📅</span>
+            <span>Hoy</span>
+            <span class="count" id="today-count">0</span>
+          </button>
+          <button class="nav-item" data-view="upcoming">
+            <span class="icon">📆</span>
+            <span>Próximas</span>
+            <span class="count" id="upcoming-count">0</span>
+          </button>
+          <button class="nav-item" data-view="calendar">
+            <span class="icon">📅</span>
+            <span>Calendario</span>
+          </button>
+          <button class="nav-item" data-view="all">
+            <span class="icon">📝</span>
+            <span>Todas</span>
+            <span class="count" id="all-count">0</span>
+          </button>
+        </nav>
+
+        <!-- Sección de proyectos -->
+        <div class="projects-section">
+          <div class="section-header">
+            <h3>Proyectos</h3>
+            <button class="btn-icon" id="add-project-btn" title="Añadir proyecto (Ctrl+P)">+</button>
+          </div>
+          <div class="projects-list" id="projects-list"></div>
+        </div>
+
+        <!-- Sección de etiquetas -->
+        <div class="tags-section">
+          <div class="section-header">
+            <h3>Etiquetas</h3>
+            <button class="btn-icon" id="add-tag-btn" title="Añadir etiqueta">+</button>
+          </div>
+          <div class="tags-list" id="tags-list"></div>
+        </div>
+
+        <!-- Sección de filtros -->
+        <div class="filters-section">
+          <div class="section-header">
+            <h3>Filtros</h3>
+            <button class="btn-icon" id="add-filter-btn" title="Añadir filtro">+</button>
+          </div>
+          <div class="filters-list" id="filters-list"></div>
+        </div>
+      </aside>
+
+      <!-- Contenido principal -->
+      <main class="main-content">
+        <!-- Barra superior -->
+        <header class="content-header">
+          <h2 id="view-title">Hoy</h2>
+          <div class="header-actions">
+            <button class="btn-secondary" id="export-btn">📤 Exportar</button>
+            <button class="btn-secondary" id="view-options-btn">⚙️ Vista</button>
+          </div>
+        </header>
+
+        <!-- Vista de calendario (oculta por defecto) -->
+        <div id="calendar-view" style="display: none">
+          <div id="calendar"></div>
+        </div>
+
+        <!-- Vista de tareas (visible por defecto) -->
+        <div id="tasks-view">
+          <!-- Botón de añadir rápido -->
+          <div class="quick-add-container">
+            <button class="quick-add-btn" id="quick-add-btn">
+              <span class="icon">➕</span>
+              <span>Añadir tarea (Ctrl+N)</span>
+            </button>
+          </div>
+
+          <!-- Formulario de añadir tarea -->
+          <div class="task-form" id="task-form" style="display: none">
+            <input
+              type="text"
+              class="task-input"
+              id="task-name-input"
+              placeholder="Nombre de la tarea"
+              autocomplete="off" />
+            <textarea
+              class="task-description"
+              id="task-description-input"
+              placeholder="Descripción"
+              rows="2"></textarea>
+
+            <!-- Subtareas -->
+            <div class="subtasks-container" id="subtasks-container">
+              <div class="subtasks-header">
+                <span>Subtareas</span>
+                <button type="button" class="btn-add-subtask" id="add-subtask-btn">+ Añadir subtarea</button>
+              </div>
+              <div class="subtasks-list" id="subtasks-list"></div>
+            </div>
+
+            <div class="task-form-actions">
+              <div class="task-form-options">
+                <input type="date" id="task-date-input" class="date-input" />
+                <input type="time" id="task-time-input" class="time-input" placeholder="Hora" />
+                <select id="task-priority-input" class="priority-input">
+                  <option value="4">Prioridad</option>
+                  <option value="1">🔴 P1</option>
+                  <option value="2">🟠 P2</option>
+                  <option value="3">🔵 P3</option>
+                  <option value="4">⚪ P4</option>
+                </select>
+                <select id="task-project-input" class="project-input">
+                  <option value="inbox">Bandeja de entrada</option>
+                </select>
+                <input
+                  type="number"
+                  id="task-duration-input"
+                  class="duration-input"
+                  placeholder="Duración (min)"
+                  min="1" />
+                <div class="tags-selector">
+                  <button type="button" class="btn-tags" id="task-tags-btn">🏷️ Etiquetas</button>
+                  <div class="tags-dropdown" id="tags-dropdown" style="display: none"></div>
+                </div>
+                <label class="reminder-checkbox">
+                  <input type="checkbox" id="task-reminder-input" />
+                  <span>🔔 Recordatorio</span>
+                </label>
+              </div>
+              <div class="task-form-buttons">
+                <button class="btn-secondary" id="cancel-task-btn">Cancelar</button>
+                <button class="btn-primary" id="save-task-btn">Añadir tarea</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Lista de tareas -->
+          <div class="tasks-container">
+            <div class="tasks-list" id="tasks-list"></div>
+            <div class="empty-state" id="empty-state" style="display: none">
+              <div class="empty-state-icon">✨</div>
+              <h3>No hay tareas</h3>
+              <p>¡Disfruta de tu tiempo libre o añade una nueva tarea!</p>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <!-- Modal de nuevo proyecto -->
+    <div class="modal" id="project-modal" style="display: none">
+      <div class="modal-content">
+        <h3>Nuevo Proyecto</h3>
+        <input
+          type="text"
+          id="project-name-input"
+          class="input-field"
+          placeholder="Nombre del proyecto"
+          autocomplete="off" />
+        <div class="color-picker">
+          <label>Color:</label>
+          <div class="color-options">
+            <button class="color-option" data-color="#246fe0" style="background: #246fe0"></button>
+            <button class="color-option" data-color="#7b68ee" style="background: #7b68ee"></button>
+            <button class="color-option" data-color="#e44232" style="background: #e44232"></button>
+            <button class="color-option" data-color="#ff9933" style="background: #ff9933"></button>
+            <button class="color-option" data-color="#299438" style="background: #299438"></button>
+            <button class="color-option" data-color="#6accbc" style="background: #6accbc"></button>
+            <button class="color-option" data-color="#808080" style="background: #808080"></button>
+            <button class="color-option" data-color="#af38eb" style="background: #af38eb"></button>
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button class="btn-secondary" id="cancel-project-btn">Cancelar</button>
+          <button class="btn-primary" id="save-project-btn">Añadir</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal de nueva etiqueta -->
+    <div class="modal" id="tag-modal" style="display: none">
+      <div class="modal-content">
+        <h3>Nueva Etiqueta</h3>
+        <input
+          type="text"
+          id="tag-name-input"
+          class="input-field"
+          placeholder="Nombre de la etiqueta"
+          autocomplete="off" />
+        <div class="color-picker">
+          <label>Color:</label>
+          <div class="color-options">
+            <button class="color-option" data-color="#246fe0" style="background: #246fe0"></button>
+            <button class="color-option" data-color="#7b68ee" style="background: #7b68ee"></button>
+            <button class="color-option" data-color="#e44232" style="background: #e44232"></button>
+            <button class="color-option" data-color="#ff9933" style="background: #ff9933"></button>
+            <button class="color-option" data-color="#299438" style="background: #299438"></button>
+            <button class="color-option" data-color="#6accbc" style="background: #6accbc"></button>
+            <button class="color-option" data-color="#808080" style="background: #808080"></button>
+            <button class="color-option" data-color="#af38eb" style="background: #af38eb"></button>
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button class="btn-secondary" id="cancel-tag-btn">Cancelar</button>
+          <button class="btn-primary" id="save-tag-btn">Añadir</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal de nuevo filtro -->
+    <div class="modal" id="filter-modal" style="display: none">
+      <div class="modal-content">
+        <h3>Nuevo Filtro</h3>
+        <input
+          type="text"
+          id="filter-name-input"
+          class="input-field"
+          placeholder="Nombre del filtro"
+          autocomplete="off" />
+        <textarea
+          id="filter-query-input"
+          class="input-field"
+          placeholder="Consulta (ej: prioridad:1, hoy, proyecto:Trabajo, etiqueta:urgente)"
+          rows="3"></textarea>
+        <div class="filter-examples">
+          <small>Ejemplos: "prioridad:1", "hoy", "proyecto:Trabajo", "etiqueta:urgente", "sin fecha"</small>
+        </div>
+        <div class="modal-actions">
+          <button class="btn-secondary" id="cancel-filter-btn">Cancelar</button>
+          <button class="btn-primary" id="save-filter-btn">Añadir</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal de estadísticas -->
+    <div class="modal" id="stats-modal" style="display: none">
+      <div class="modal-content modal-large">
+        <div class="modal-header">
+          <h3>📊 Estadísticas y Productividad</h3>
+          <button class="btn-close" id="close-stats-btn">✕</button>
+        </div>
+        <div class="stats-container">
+          <div class="stats-grid">
+            <div class="stat-card">
+              <div class="stat-icon">✅</div>
+              <div class="stat-value" id="stat-completed">0</div>
+              <div class="stat-label">Completadas</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-icon">⏳</div>
+              <div class="stat-value" id="stat-pending">0</div>
+              <div class="stat-label">Pendientes</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-icon">📁</div>
+              <div class="stat-value" id="stat-projects">0</div>
+              <div class="stat-label">Proyectos</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-icon">🎯</div>
+              <div class="stat-value" id="stat-completion">0%</div>
+              <div class="stat-label">Tasa de completitud</div>
+            </div>
+          </div>
+          <div class="charts-container">
+            <div class="chart-card">
+              <h4>Tareas por prioridad</h4>
+              <canvas id="priority-chart"></canvas>
+            </div>
+            <div class="chart-card">
+              <h4>Tareas por proyecto</h4>
+              <canvas id="project-chart"></canvas>
+            </div>
+            <div class="chart-card full-width">
+              <h4>Tareas completadas (últimos 7 días)</h4>
+              <canvas id="completion-chart"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal de configuración -->
+    <div class="modal" id="settings-modal" style="display: none">
+      <div class="modal-content">
+        <h3>⚙️ Configuración</h3>
+
+        <div class="settings-section">
+          <h4>Apariencia</h4>
+          <label class="setting-item">
+            <span>Tema oscuro</span>
+            <input type="checkbox" id="setting-dark-theme" />
+          </label>
+          <label class="setting-item">
+            <span>Notificaciones habilitadas</span>
+            <input type="checkbox" id="setting-notifications" />
+          </label>
+        </div>
+
+        <div class="settings-section">
+          <h4>Sincronización en la Nube</h4>
+          <div id="sync-status" class="sync-status">
+            <span class="status-offline">❌ Sin conexión</span>
+          </div>
+          <button class="btn-primary" id="sync-login-btn" style="margin-top: 10px">Iniciar sesión</button>
+          <button class="btn-secondary" id="sync-logout-btn" style="margin-top: 10px; display: none">
+            Cerrar sesión
+          </button>
+        </div>
+
+        <div class="modal-actions">
+          <button class="btn-secondary" id="close-settings-btn">Cerrar</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal de login/registro -->
+    <div class="modal" id="auth-modal" style="display: none">
+      <div class="modal-content">
+        <h3 id="auth-title">🔐 Iniciar Sesión</h3>
+
+        <div id="auth-form">
+          <input type="email" id="auth-email" class="input-field" placeholder="Email" autocomplete="email" />
+          <input
+            type="password"
+            id="auth-password"
+            class="input-field"
+            placeholder="Contraseña"
+            autocomplete="current-password" />
+          <input
+            type="text"
+            id="auth-name"
+            class="input-field"
+            placeholder="Nombre completo"
+            autocomplete="name"
+            style="display: none" />
+
+          <div class="auth-error" id="auth-error" style="display: none"></div>
+
+          <button class="btn-primary full-width" id="auth-submit-btn">Iniciar Sesión</button>
+
+          <div class="auth-switch">
+            <span id="auth-switch-text">¿No tienes cuenta?</span>
+            <button class="btn-link" id="auth-switch-btn">Registrarse</button>
+          </div>
+        </div>
+
+        <button class="btn-secondary" id="auth-cancel-btn" style="margin-top: 15px; width: 100%">Cancelar</button>
+      </div>
+    </div>
+
+    <!-- Modal de exportación -->
+    <div class="modal" id="export-modal" style="display: none">
+      <div class="modal-content">
+        <h3>📤 Exportar Datos</h3>
+        <p>Selecciona el formato de exportación:</p>
+        <div class="export-options">
+          <button class="btn-export" data-format="json">
+            <span class="export-icon">📄</span>
+            <span>JSON</span>
+          </button>
+          <button class="btn-export" data-format="csv">
+            <span class="export-icon">📊</span>
+            <span>CSV</span>
+          </button>
+          <button class="btn-export" data-format="txt">
+            <span class="export-icon">📝</span>
+            <span>TXT</span>
+          </button>
+        </div>
+        <div class="modal-actions">
+          <button class="btn-secondary" id="cancel-export-btn">Cancelar</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <script src="lib/calendar-lib.js"></script>
+    <script src="lib/sync.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
