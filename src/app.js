@@ -25,7 +25,7 @@ let calendar = null;
 document.addEventListener('DOMContentLoaded', async () => {
   await loadData();
   await loadSettings();
-  await SyncManager.init();
+  await SyncManager.init(appData.settings.apiUrl);
   initializeEventListeners();
   initializeKeyboardShortcuts();
   renderAll();
@@ -42,6 +42,7 @@ async function loadData() {
       // Asegurar que existen las propiedades nuevas
       if (!appData.tags) appData.tags = [];
       if (!appData.settings) appData.settings = { theme: 'light', notifications: true };
+      window.appData = appData;
     }
   } catch (error) {
     console.error('Error loading data:', error);
@@ -305,7 +306,7 @@ async function showReminder(task) {
 function initializeEventListeners() {
   // Navegación
   document.querySelectorAll('.nav-item').forEach(btn => {
-    btn.addEventListener('click', e => {
+    btn.addEventListener('click', _e => {
       const view = btn.dataset.view;
 
       if (view === 'calendar') {
@@ -368,7 +369,7 @@ function initializeEventListeners() {
 
   // Selector de color
   document.querySelectorAll('.color-option').forEach(btn => {
-    btn.addEventListener('click', e => {
+    btn.addEventListener('click', _e => {
       const modal = btn.closest('.modal');
       modal.querySelectorAll('.color-option').forEach(b => b.classList.remove('selected'));
       btn.classList.add('selected');
@@ -1469,6 +1470,7 @@ async function syncNow() {
       if (fetchResult.success) {
         // Merge de datos (simple: servidor gana)
         appData = { ...appData, ...fetchResult.data };
+        window.appData = appData;
         await saveData();
         renderAll();
       }

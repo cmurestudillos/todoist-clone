@@ -1,7 +1,10 @@
 node_modules
 package-lock.json
+yarn.lock
 dist
 coverage
 release
 .idea
 .DS_Store
+.env.local
+.env.production

@@ -1,12 +1,17 @@
 // Módulo de sincronización con la nube
+const DEFAULT_API_URL = 'https://todoist-clone-backend.vercel.app/api';
+
 const SyncManager = {
-  apiUrl: 'https://todoist-clone-backend.vercel.app/api',
+  apiUrl: DEFAULT_API_URL,
   token: null,
   user: null,
   syncInterval: null,
 
-  // Inicializar
-  async init() {
+  // Inicializar — acepta apiUrl opcional para sobreescribir el valor por defecto
+  async init(apiUrl) {
+    if (apiUrl) {
+      this.apiUrl = apiUrl;
+    }
     this.token = localStorage.getItem('sync_token');
     const userStr = localStorage.getItem('sync_user');
 

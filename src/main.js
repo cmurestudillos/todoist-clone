@@ -1,4 +1,4 @@
-const { app, BrowserWindow, ipcMain, Notification, dialog } = require('electron');
+const { app, BrowserWindow, ipcMain, dialog } = require('electron');
 const path = require('path');
 const fs = require('fs');
 const notifier = require('node-notifier');
@@ -32,10 +32,10 @@ function createWindow() {
   // Guardar tamaño de ventana al cambiar
   mainWindow.on('resize', () => {
     const [width, height] = mainWindow.getSize();
-    const settings = loadSettings();
-    settings.windowWidth = width;
-    settings.windowHeight = height;
-    saveSettings(settings);
+    const currentSettings = loadSettings();
+    currentSettings.windowWidth = width;
+    currentSettings.windowHeight = height;
+    saveSettings(currentSettings);
   });
 
   // Descomentar para DevTools en desarrollo
@@ -75,6 +75,7 @@ function initializeData() {
       notifications: true,
       windowWidth: 1400,
       windowHeight: 900,
+      apiUrl: 'https://todoist-clone-backend.vercel.app/api',
     };
     fs.writeFileSync(settingsPath, JSON.stringify(initialSettings, null, 2));
   }
