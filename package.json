@@ -3,8 +3,12 @@
   "version": "1.0.0",
   "description": "Aplicación de escritorio para organizar trabajo y vida personal",
   "main": "src/main.js",
+  "packageManager": "pnpm@11.9.0",
   "scripts": {
     "start": "electron .",
+    "lint": "eslint src/",
+    "lint:fix": "eslint src/ --fix",
+    "format": "prettier --write src/",
     "package:mac": "electron-builder build --mac",
     "package:win": "electron-builder build --windows",
     "package:linux": "electron-builder build --linux"
@@ -18,11 +22,10 @@
   "author": "",
   "license": "ISC",
   "devDependencies": {
-    "electron": "^38.2.0",
-    "electron-builder": "^26.0.12",
+    "electron": "^42.0.0",
+    "electron-builder": "^26.15.3",
     "eslint": "^9.36.0",
     "eslint-config-prettier": "^10.1.8",
-    "eslint-plugin-jsdoc": "^60.5.0",
     "eslint-plugin-prettier": "^5.5.4",
     "prettier": "^3.6.2"
   },
